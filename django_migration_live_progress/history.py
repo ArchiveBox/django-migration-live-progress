@@ -7,6 +7,9 @@ from functools import lru_cache
 def migration_files(app_labels):
     # A running process serves the build it imported, even when a different
     # image has already upgraded the database.
+    # List installed migrations as a set of `(app_label, name)` pairs.
+    #
+    # Pass app labels as a tuple or frozen set so the result can be cached.
     from importlib import import_module
     from pkgutil import iter_modules
 
@@ -32,7 +35,10 @@ def migration_files(app_labels):
 
 
 def migration_name(label: str) -> str:
-    """Expand an abbreviated PostgreSQL progress label when unambiguous."""
+    """Expand a short progress label such as `auth.0001` to the full migration name.
+
+    The original label is returned unless exactly one installed migration matches.
+    """
     from django.apps import apps
 
     app, _, number = label.partition(".")
@@ -45,7 +51,10 @@ def migration_name(label: str) -> str:
 
 
 def migration_graph_state(loader, app_labels, recorded, *, ignore_missing=(), record_replacements=False):
-    """Return pending migrations, missing files and rollback targets per affected app."""
+    # Compare Django’s migration graph with the recorded history.
+    #
+    # Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
+    # record satisfied squashed migrations when all apps are checked and up to date.
     applied = set(loader.applied_migrations)
     disk_migrations: set[tuple[str, str]] = set()
     # A migration replaced by a squash can still appear in the database

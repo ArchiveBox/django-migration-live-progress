@@ -20,12 +20,9 @@ current_progress: ContextVar["MigrationProgress | None"] = ContextVar("current_p
 
 
 def approximate_row_counts(connection) -> dict[str, int]:
-    """Cheap per-table approximate row counts from the backend's optimizer stats.
-
-    sqlite: reads sqlite_stat1 (populated by ANALYZE).
-    postgres: reads pg_class.reltuples (maintained by autovacuum/ANALYZE).
-    Returns {} on any failure; tables never analyzed may be absent.
-    """
+    # Return estimated row counts by table from SQLite or PostgreSQL statistics.
+    #
+    # Tables without statistics may be absent. Returns an empty dictionary if the lookup fails.
     counts: dict[str, int] = {}
     # Fresh SQLite databases have no sqlite_stat1 table until ANALYZE.
     # Missing statistics must never prevent the migration from running.
@@ -55,7 +52,9 @@ def approximate_row_counts(connection) -> dict[str, int]:
 
 
 def migration_remaining(done, total, elapsed):
-    """A missing or exhausted estimate cannot predict completion."""
+    # Estimate seconds left from completed work and elapsed seconds.
+    #
+    # Return `None` before work starts, after completion or when the total is unknown.
     if total and 0 < done < total and elapsed > 0:
         return max(1, round(elapsed * (total - done) / done))
     return None
@@ -63,6 +62,9 @@ def migration_remaining(done, total, elapsed):
 
 def migration_counters(owner):
     # A refresh can race the next sample. Discard incomplete metadata.
+    # Read the latest progress counters from a migration lock record.
+    #
+    # Return an empty dictionary if the sample is incomplete.
     sample = str(owner).partition("\n")[2].strip()
     if not (counters := re.fullmatch(r"(\d+) (\d+) (\d+) (\w+) ([\w.]+)(?: (\d+)/(\d+) (\d+))?", sample)):
         return {}
@@ -91,12 +93,15 @@ def migration_counters(owner):
 
 
 class MigrationProgress:
+    # Track a migration’s label, completed units and total. Use `migration_progress` to start and stop reporting.
+
     def __init__(self, label: str, total: int | None = None, unit: str = ""):
         self.live: Live | None = None
         self.unit = unit
         self.reset(label, total)
 
     def reset(self, label, total=None):
+        # Begin a new step with a fresh timer and zero completed units.
         self.label = label
         self.total = total
         self.done = 0
@@ -205,7 +210,7 @@ class MigrationProgress:
 
 
 class _ReadRows:
-    """Count rows delivered by a cursor, without retaining any row values."""
+    # Count rows delivered by a cursor, without retaining any row values.
 
     def __init__(self, progress, table, cursor, page_key, full_table):
         self.progress = progress
@@ -254,7 +259,7 @@ class _ReadRows:
 
 
 class DatabaseProgress(MigrationProgress):
-    """Observe reads and writes on the migration thread. Rendering never runs SQL."""
+    # Observe reads and writes on the migration thread. Rendering never runs SQL.
 
     statement = None
     steps = 0
@@ -461,6 +466,12 @@ class DatabaseProgress(MigrationProgress):
 
 @contextmanager
 def migration_progress(label, total=None, unit="", *, database=False, report_interval=30, using="default"):
+    """Use this context manager to show progress during a custom management command.
+
+    The `migrate` command opens it automatically. For other jobs, use `with migration_progress(...) as
+    progress` and update `progress.done` as work finishes. Set `database=True` to observe queries.
+    Redirected output reports every `report_interval` seconds.
+    """
     progress = (DatabaseProgress if database else MigrationProgress)(label, total, unit)
 
     with ExitStack() as stack:
@@ -488,7 +499,11 @@ def migration_progress(label, total=None, unit="", *, database=False, report_int
 
 
 def migration_rows(rows, total, unit):
-    """Report the existing source count, without another table scan."""
+    """Wrap an iterable in a Python data migration to show how many rows have been processed.
+
+    Pass the existing count and a unit such as `rows`. The loop receives each row unchanged. The iterator
+    advances the active counter and restores the surrounding migration’s progress when the loop finishes.
+    """
     progress = current_progress.get()
     if progress is None:
         yield from rows

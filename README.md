@@ -54,3 +54,45 @@ for row in migration_rows(rows.iterator(), total, "rows"):
 ```
 
 [Django migrations](https://docs.djangoproject.com/en/5.2/topics/migrations/) · Terminal formatting with django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich))
+
+## API Reference
+
+[`migration_name`](#migration_name) · [`migration_progress`](#migration_progress) · [`migration_rows`](#migration_rows)
+
+### `migration_name`
+
+[`from django_migration_live_progress.history import migration_name`](django_migration_live_progress/history.py#L37)
+
+Expand a short progress label such as `auth.0001` to the full migration name.
+
+The original label is returned unless exactly one installed migration matches.
+
+`migration_name(label: str) -> str`
+
+### `migration_progress`
+
+[`from django_migration_live_progress.progress import migration_progress`](django_migration_live_progress/progress.py#L468)
+
+Use this context manager to show progress during a custom management command.
+
+The `migrate` command opens it automatically. For other jobs, use `with migration_progress(...) as
+progress` and update `progress.done` as work finishes. Set `database=True` to observe queries.
+Redirected output reports every `report_interval` seconds.
+
+```python
+migration_progress(
+    label, total=None, unit='', *, database=False, report_interval=30,
+    using='default',
+)
+```
+
+### `migration_rows`
+
+[`from django_migration_live_progress.progress import migration_rows`](django_migration_live_progress/progress.py#L501)
+
+Wrap an iterable in a Python data migration to show how many rows have been processed.
+
+Pass the existing count and a unit such as `rows`. The loop receives each row unchanged. The iterator
+advances the active counter and restores the surrounding migration’s progress when the loop finishes.
+
+`migration_rows(rows, total, unit)`
