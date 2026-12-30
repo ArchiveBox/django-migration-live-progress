@@ -1,6 +1,10 @@
 # django-migration-live-progress
 
-Follow SQLite and PostgreSQL migrations in your terminal. Django’s usual `migrate` command shows the current step, migration name and elapsed time.
+[![Tests](https://github.com/ArchiveBox/django-migration-live-progress/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ArchiveBox/django-migration-live-progress/actions/workflows/tests.yml)
+![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
+
+⏱️ Watch Django’s `migrate` command apply SQLite or PostgreSQL migrations. See the active step, migration name and elapsed time in your terminal.
 
 ![Django applying migration 71 of 185 in a Wagtail project](docs/images/migrate.png)
 
@@ -8,6 +12,13 @@ Install the app in your Django project.
 
 ```sh
 uv add git+https://github.com/ArchiveBox/django-migration-live-progress.git
+```
+
+```mermaid
+flowchart LR
+    A["Django migration plan"] --> B["Active migration"]
+    B -->|Terminal| C["Live progress and ETA"]
+    B -->|Redirected output| D["Periodic status on stderr"]
 ```
 
 Add `"django_migration_live_progress"` to `INSTALLED_APPS`, then run `uv run python manage.py migrate`.
