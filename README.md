@@ -4,17 +4,35 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-⏱️ Wagtail is a publishing system built on Django. Setting up the site below takes 185 steps. Django calls each set of changes a **migration**. A migration might create a table for users or update thousands of existing records.
-
-Django’s `migrate` command prints the name of each migration when it starts. If one takes minutes, it can be hard to tell whether the database is still working. This app shows the active step, elapsed time and estimated time remaining in the same terminal.
+⏱️ Adds a live progress bar to Django’s `migrate` command. Track the current database change, completed steps and elapsed time on SQLite and PostgreSQL.
 
 ![Django applying migration 71 of 185 in a Wagtail project](docs/images/migrate.png)
 
-Install the app in your Django project.
+1. **Install**
 
-```sh
-uv add git+https://github.com/ArchiveBox/django-migration-live-progress.git
-```
+   ```sh
+   uv add git+https://github.com/ArchiveBox/django-migration-live-progress.git
+   ```
+
+2. **`settings.py`**
+
+   ```python
+   INSTALLED_APPS += ["django_migration_live_progress"]
+   ```
+
+3. **Run migrations**
+
+   ```sh
+   uv run python manage.py migrate
+   ```
+
+- `--plan` previews pending changes without applying them.
+- `--verbosity 2` keeps individual migration timings in the output.
+- Redirected output includes a status line on `stderr` every 30 seconds.
+
+![Django’s migration plan for the admin app, including the user and group tables it needs](docs/images/plan.png)
+
+![Wagtail migrations with row counts and completion times](docs/images/verbose.png)
 
 ```mermaid
 flowchart LR
@@ -23,19 +41,9 @@ flowchart LR
     B -->|Redirected output| D["Periodic status on stderr"]
 ```
 
-Add `"django_migration_live_progress"` to `INSTALLED_APPS` in your project’s `settings.py`. To preview the changes for Django’s admin pages, run `uv run python manage.py migrate admin --plan`. Django lists the tables and fields it would change.
-
-![Django’s migration plan for the admin app, including the user and group tables it needs](docs/images/plan.png)
-
-Run `uv run python manage.py migrate` to apply all pending migrations. The progress display starts automatically on SQLite and PostgreSQL.
-
-Use `--verbosity 2` to keep the timing for each completed migration. Here’s a fresh Wagtail installation on SQLite.
-
-![Wagtail migrations with row counts and completion times](docs/images/verbose.png)
-
-During long statements, the reporter can show SQLite VM steps or PostgreSQL index and COPY progress. When output is redirected, it writes a status line to stderr every 30 seconds.
-
-For a data migration that already knows the row count, wrap its iterator with `migration_rows`. The reporter uses that total for the progress bar and ETA.
+- **SQLite** shows execution steps during long queries.
+- **PostgreSQL** reports progress for index creation and `COPY`.
+- **Python data migrations** can report row counts and estimated time remaining with `migration_rows`.
 
 ```python
 from django_migration_live_progress.progress import migration_rows
@@ -44,4 +52,4 @@ for row in migration_rows(rows.iterator(), total, "rows"):
     process(row)
 ```
 
-See Django’s [migration guide](https://docs.djangoproject.com/en/5.2/topics/migrations/) and [ArchiveBox’s migration progress code](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/progress.py). For building your own management command with formatted terminal output, see django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich)).
+[Django migrations](https://docs.djangoproject.com/en/5.2/topics/migrations/) · [ArchiveBox integration](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/progress.py) · Terminal formatting with django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich))
