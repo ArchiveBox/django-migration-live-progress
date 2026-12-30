@@ -61,6 +61,35 @@ def migration_remaining(done, total, elapsed):
     return None
 
 
+def migration_counters(owner):
+    # A refresh can race the next sample. Discard incomplete metadata.
+    sample = str(owner).partition("\n")[2].strip()
+    if not (counters := re.fullmatch(r"(\d+) (\d+) (\d+) (\w+) ([\w.]+)(?: (\d+)/(\d+) (\d+))?", sample)):
+        return {}
+    elapsed, done, total = map(int, counters.groups()[:3])
+    unit = counters[4].replace("_", " ")
+    step, steps, age = (int(value or 0) for value in counters.groups()[5:])
+    # A schema operation may have no countable rows. In that case the
+    # completed migrations are the only measured units available.
+    if (not total or done > total) and steps > 1 and 0 < step <= steps:
+        elapsed, done, total, unit = age, step - 1, steps, "migrations"
+    eta = migration_remaining(done, total, elapsed)
+    # For later steps add the observed average of completed migrations.
+    # Never multiply the first (potentially huge) table copy by the plan size.
+    if steps > step > 1 and unit != "migrations" and age > elapsed and eta:
+        eta += round((age - elapsed) * (steps - step) / (step - 1))
+    return {
+        "name": counters[5],
+        "step": step,
+        "steps": steps,
+        "elapsed": elapsed,
+        "done": done,
+        "total": total,
+        "unit": unit,
+        "eta": eta,
+    }
+
+
 class MigrationProgress:
     def __init__(self, label: str, total: int | None = None, unit: str = ""):
         self.live: Live | None = None

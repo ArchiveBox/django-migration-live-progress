@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from django_migration_progress.progress import migration_remaining
+from django_migration_progress.progress import migration_counters, migration_remaining
 
 
 @pytest.fixture
@@ -68,6 +68,14 @@ assert current_progress.get() is None
 
 
 def test_migration_eta_requires_measured_progress():
+    sample = migration_counters("\n1 642 4500 rows contenttypes.0002_remove_content_type_name")
+    assert sample["eta"] == 6
+    plan = migration_counters("\n1 642 4500 rows contenttypes.0002 3/5 9")
+    assert plan["name"] == "contenttypes.0002"
+    assert (plan["done"], plan["total"], plan["step"], plan["steps"], plan["eta"]) == (642, 4500, 3, 5, 14)
+    schema = migration_counters("\n2 0 0 rows contenttypes.0002 3/5 10")
+    assert (schema["unit"], schema["done"], schema["total"], schema["eta"]) == ("migrations", 2, 5, 15)
+    assert migration_counters("\n0 0 0 rows contenttypes.0002 1/5 0")["eta"] is None
     assert migration_remaining(100, 2400, 60) == 23 * 60
     assert migration_remaining(0, 4500, 1) is None
     assert migration_remaining(642, 4500, 0) is None
