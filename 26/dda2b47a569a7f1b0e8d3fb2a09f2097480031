@@ -1,0 +1,42 @@
+django_migration_progress/progress.py
+  s_4d5480e7cb9b7a::t_51431e7c91cae3 251,315,322,385,388
+  s_4d5480e7cb9b7a::t_d86dca48ed7be7 346-349,410-413
+  s_4d5480e7cb9b7a::t_f9d8a1c0c1d58e 1-29,33-52,55-250,252-314,316-321,323-345,350-384,386-387,389-409,414-482
+  s_4d5480e7cb9b7a::t_9455ccf55a5c12 30-32,53-54
+.github/workflows/tests.yml
+  s_4d5480e7cb9b7a::t_a4e9fd44d3e9c6 1-59
+django_migration_progress/management/commands/migrate.py
+  s_4d5480e7cb9b7a::t_f9d8a1c0c1d58e 1-46
+pyproject.toml
+  s_4d5480e7cb9b7a::t_f016b318589d79 1-28
+  s_4d5480e7cb9b7a::t_3dcd7db8dab0ec 29-31
+README.md
+  s_4d5480e7cb9b7a::t_f016b318589d79 1-2
+  s_4d5480e7cb9b7a::t_86ad3445bd3c2d 3-28
+LICENSE
+  s_4d5480e7cb9b7a::t_f016b318589d79 1-21
+.gitignore
+  s_4d5480e7cb9b7a::t_f016b318589d79 1-6
+bin/screenshots.sh
+  s_4d5480e7cb9b7a::t_2279f9de0cd265 1-46
+tests/test_migrate.py
+  s_4d5480e7cb9b7a::t_133e2b2663137e 1-75
+uv.lock
+  s_4d5480e7cb9b7a::t_7843a69f70e8f9 1-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "26dda2b47a569a7f1b0e8d3fb2a09f2097480031",
+  "prompts": {},
+  "sessions": {
+    "s_4d5480e7cb9b7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5b7-d087-7771-acaf-9a46e7b66d73",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Nick Sweeting <git@sweeting.me>"
+    }
+  }
+}
