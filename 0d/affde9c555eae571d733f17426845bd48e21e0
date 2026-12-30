@@ -1,0 +1,24 @@
+django_migration_live_progress/history.py
+  s_4d5480e7cb9b7a::t_7ac04574e6aeb3 1-80
+README.md
+  s_4d5480e7cb9b7a::t_7ac04574e6aeb3 56
+  s_4d5480e7cb9b7a::t_e69b16576eca21 46
+tests/test_migrate.py
+  s_4d5480e7cb9b7a::t_1f77375be9be2a 84-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0daffde9c555eae571d733f17426845bd48e21e0",
+  "prompts": {},
+  "sessions": {
+    "s_4d5480e7cb9b7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5b7-d087-7771-acaf-9a46e7b66d73",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Nick Sweeting <git@sweeting.me>"
+    }
+  }
+}
