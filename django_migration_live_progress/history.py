@@ -57,10 +57,18 @@ def migration_graph_state(loader, app_labels, recorded, *, ignore_missing=(), re
             squashed_replaced.add((replaced_app, replaced_name))
 
     applied = {(app, name) for app, name in applied if app in app_labels}
-    pending = [f"{app}.{name}" for app, name in sorted(set(loader.graph.nodes) - applied)]
+    pending = [f"{app}.{name}" for app, name in sorted(set(loader.graph.nodes) - applied) if app in app_labels]
     missing_pairs = sorted(applied - disk_migrations - squashed_replaced - set(ignore_missing))
     missing_from_code = [f"{app}.{name}" for app, name in missing_pairs]
-    if record_replacements and not pending and not missing_from_code and set(loader.replacements) - recorded:
+    # Django records replacements across all apps. A partial check cannot
+    # establish that the rest of the database is ready for those writes.
+    if (
+        record_replacements
+        and loader.migrated_apps.issubset(app_labels)
+        and not pending
+        and not missing_from_code
+        and set(loader.replacements) - recorded
+    ):
         from django.db.migrations.executor import MigrationExecutor
 
         # A newly shipped squash can already be satisfied by its originals.

@@ -99,6 +99,9 @@ labels = frozenset(config.label for config in apps.get_app_configs())
 loader = MigrationLoader(connection)
 assert ("sessions", "0001_initial") in migration_files(labels)
 assert migration_name("sessions.0001") == "sessions.0001_initial"
-assert migration_graph_state(loader, labels, set(loader.applied_migrations)) == (["sessions.0001_initial"], [], {})
+recorded = set(loader.applied_migrations)
+assert migration_graph_state(loader, labels, recorded) == (["sessions.0001_initial"], [], {})
+assert migration_graph_state(loader, {"sessions"}, recorded) == (["sessions.0001_initial"], [], {})
+assert migration_graph_state(loader, {"auth"}, recorded) == ([], [], {})
 """,
     )
