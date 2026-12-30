@@ -4,7 +4,9 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-⏱️ Watch Django’s `migrate` command apply SQLite or PostgreSQL migrations. See the active step, migration name and elapsed time in your terminal.
+⏱️ Wagtail is a publishing system built on Django. Setting up the site below takes 185 steps. Django calls each set of changes a **migration**. A migration might create a table for users or update thousands of existing records.
+
+Django’s `migrate` command prints the name of each migration when it starts. If one takes minutes, it can be hard to tell whether the database is still working. This app shows the active step, elapsed time and estimated time remaining in the same terminal.
 
 ![Django applying migration 71 of 185 in a Wagtail project](docs/images/migrate.png)
 
@@ -21,7 +23,11 @@ flowchart LR
     B -->|Redirected output| D["Periodic status on stderr"]
 ```
 
-Add `"django_migration_live_progress"` to `INSTALLED_APPS`, then run `uv run python manage.py migrate`.
+Add `"django_migration_live_progress"` to `INSTALLED_APPS` in your project’s `settings.py`. To preview the changes for Django’s admin pages, run `uv run python manage.py migrate admin --plan`. Django lists the tables and fields it would change.
+
+![Django’s migration plan for the admin app, including the user and group tables it needs](docs/images/plan.png)
+
+Run `uv run python manage.py migrate` to apply all pending migrations. The progress display starts automatically on SQLite and PostgreSQL.
 
 Use `--verbosity 2` to keep the timing for each completed migration. Here’s a fresh Wagtail installation on SQLite.
 
@@ -37,3 +43,5 @@ from django_migration_live_progress.progress import migration_rows
 for row in migration_rows(rows.iterator(), total, "rows"):
     process(row)
 ```
+
+See Django’s [migration guide](https://docs.djangoproject.com/en/5.2/topics/migrations/) and [ArchiveBox’s migration progress code](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/progress.py). For building your own management command with formatted terminal output, see django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich)).

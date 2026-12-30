@@ -27,7 +27,7 @@ capture() {
     xdotool type --delay 2 "uv run python manage.py migrate$args"
     xdotool key Return
     # Exit with the command's own status and check that the plan completed.
-    until grep -aqE '[0-9]+/[0-9]+ wagtailcore\.00[5-9]' "$work/$name.log"; do
+    until grep -aqE "$4" "$work/$name.log"; do
         if ! kill -0 "$term" 2>/dev/null; then
             cat "$work/$name.log"
             return 1
@@ -38,9 +38,11 @@ capture() {
     xdotool type --delay 2 "exit"
     xdotool key Return
     wait "$term"
-    uv run python manage.py migrate --check
+    if [[ "$name" != plan ]]; then uv run python manage.py migrate --check; fi
 }
-capture migrate 2 ''
+# Preview just the admin app so its dependencies fit in one terminal.
+capture plan 17 ' admin --plan' 'Alter field action_flag on logentry'
+capture migrate 2 '' '[0-9]+/[0-9]+ wagtailcore\.00[5-9]'
 # A new database gives the verbose run the same full migration plan.
 mv db.sqlite3 "$work/first.sqlite3"
-capture verbose 9 ' --verbosity 2'
+capture verbose 9 ' --verbosity 2' '[0-9]+/[0-9]+ wagtailcore\.00[5-9]'
