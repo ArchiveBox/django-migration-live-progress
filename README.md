@@ -43,6 +43,7 @@ flowchart LR
 
 - **SQLite** shows execution steps during long queries.
 - **PostgreSQL** reports progress for index creation and `COPY`.
+- `django_migration_live_progress.history.migration_name(label)` expands a unique migration number to its full name.
 - **Python data migrations** can report row counts and estimated time remaining with `migration_rows`.
 
 ```python
@@ -52,4 +53,4 @@ for row in migration_rows(rows.iterator(), total, "rows"):
     process(row)
 ```
 
-[Django migrations](https://docs.djangoproject.com/en/5.2/topics/migrations/) · [ArchiveBox integration](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/misc/progress.py) · Terminal formatting with django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich))
+[Django migrations](https://docs.djangoproject.com/en/5.2/topics/migrations/) · Terminal formatting with django-rich ([PyPI](https://pypi.org/project/django-rich/), [GitHub](https://github.com/adamchainz/django-rich))

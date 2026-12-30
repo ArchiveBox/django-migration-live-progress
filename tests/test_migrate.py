@@ -81,3 +81,24 @@ def test_migration_eta_requires_measured_progress():
     assert migration_remaining(642, 4500, 0) is None
     assert migration_remaining(642, None, 1) is None
     assert migration_remaining(4501, 4500, 15) is None
+
+
+def test_migration_history(manage):
+    manage("migrate", "--noinput")
+    manage("migrate", "sessions", "zero")
+    manage(
+        "shell",
+        "-c",
+        """
+from django.apps import apps
+from django.db import connection
+from django.db.migrations.loader import MigrationLoader
+from django_migration_live_progress.history import migration_files, migration_graph_state, migration_name
+
+labels = frozenset(config.label for config in apps.get_app_configs())
+loader = MigrationLoader(connection)
+assert ("sessions", "0001_initial") in migration_files(labels)
+assert migration_name("sessions.0001") == "sessions.0001_initial"
+assert migration_graph_state(loader, labels, set(loader.applied_migrations)) == (["sessions.0001_initial"], [], {})
+""",
+    )
