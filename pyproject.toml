@@ -1,0 +1,31 @@
+[project]
+name = "django-migration-progress"
+version = "0.1.0"
+description = "Live SQLite and PostgreSQL progress for Django's migrate command"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "django>=5.2",
+    "rich>=14.2",
+]
+
+[project.urls]
+Source = "https://github.com/ArchiveBox/django-migration-progress"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "psycopg[binary]>=3.2"]
+
+[build-system]
+requires = ["uv_build>=0.11.11,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 140
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
