@@ -6,7 +6,7 @@ from time import monotonic
 from django.core.management.commands.migrate import Command as Migrate
 from django.db.models.signals import pre_migrate
 
-from django_migration_progress.progress import DatabaseProgress, current_progress, migration_progress
+from django_migration_live_progress.progress import DatabaseProgress, current_progress, migration_progress
 
 
 class Command(Migrate):

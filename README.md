@@ -1,4 +1,4 @@
-# django-migration-progress
+# django-migration-live-progress
 
 Follow SQLite and PostgreSQL migrations in your terminal. Django’s usual `migrate` command shows the current step, migration name and elapsed time.
 
@@ -7,10 +7,10 @@ Follow SQLite and PostgreSQL migrations in your terminal. Django’s usual `migr
 Install the app in your Django project.
 
 ```sh
-uv add git+https://github.com/ArchiveBox/django-migration-progress.git
+uv add git+https://github.com/ArchiveBox/django-migration-live-progress.git
 ```
 
-Add `"django_migration_progress"` to `INSTALLED_APPS`, then run `uv run python manage.py migrate`.
+Add `"django_migration_live_progress"` to `INSTALLED_APPS`, then run `uv run python manage.py migrate`.
 
 Use `--verbosity 2` to keep the timing for each completed migration. Here’s a fresh Wagtail installation on SQLite.
 
@@ -21,7 +21,7 @@ During long statements, the reporter can show SQLite VM steps or PostgreSQL inde
 For a data migration that already knows the row count, wrap its iterator with `migration_rows`. The reporter uses that total for the progress bar and ETA.
 
 ```python
-from django_migration_progress.progress import migration_rows
+from django_migration_live_progress.progress import migration_rows
 
 for row in migration_rows(rows.iterator(), total, "rows"):
     process(row)

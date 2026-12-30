@@ -7,7 +7,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 wagtail start library
 cd library
-sed -i '/^INSTALLED_APPS = \[/a\    "django_migration_progress",' library/settings/base.py
+sed -i '/^INSTALLED_APPS = \[/a\    "django_migration_live_progress",' library/settings/base.py
 cat > "$work/bashrc" <<'RC'
 PS1='\[\e[1;36m\]\W \[\e[1;32m\]$\[\e[0m\] '
 RC

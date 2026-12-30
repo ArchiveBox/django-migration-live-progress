@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from django_migration_progress.progress import migration_counters, migration_remaining
+from django_migration_live_progress.progress import migration_counters, migration_remaining
 
 
 @pytest.fixture
@@ -14,7 +14,7 @@ def manage(tmp_path):
     subprocess.run([sys.executable, "-m", "django", "startproject", "library", "."], cwd=tmp_path, check=True)
     settings = tmp_path / "library" / "settings.py"
     with settings.open("a") as config:
-        config.write('\nINSTALLED_APPS.insert(0, "django_migration_progress")\n')
+        config.write('\nINSTALLED_APPS.insert(0, "django_migration_live_progress")\n')
         if os.environ.get("MIGRATION_TEST_POSTGRES"):
             config.write(
                 'import os\nDATABASES["postgres"] = {"ENGINE": "django.db.backends.postgresql", "NAME": os.environ["MIGRATION_TEST_POSTGRES"]}\n'
@@ -52,7 +52,7 @@ def test_redirected_progress_during_one_sql_statement(manage):
         "-c",
         """
 from django.db import connection
-from django_migration_progress.progress import current_progress, migration_progress
+from django_migration_live_progress.progress import current_progress, migration_progress
 with migration_progress("Checking", database=True, report_interval=0.02):
     with connection.cursor() as cursor:
         cursor.execute("SELECT SUM(a.id) FROM django_migrations a, django_migrations b, django_migrations c, django_migrations d, django_migrations e, django_migrations f")

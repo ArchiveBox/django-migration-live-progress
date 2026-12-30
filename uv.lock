@@ -59,7 +59,7 @@ wheels = [
 ]
 
 [[package]]
-name = "django-migration-progress"
+name = "django-migration-live-progress"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
