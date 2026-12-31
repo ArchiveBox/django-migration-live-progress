@@ -6,7 +6,7 @@
 
 ⏱️ Adds a live progress bar to Django’s `migrate` command. Track the current database change, completed steps and elapsed time on SQLite and PostgreSQL.
 
-![Django applying migration 71 of 185 in a Wagtail project](docs/images/migrate.png)
+![Django applying migration 71 of 185 in a Wagtail project](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/migrate.png)
 
 1. **Install**
 
@@ -30,9 +30,9 @@
 - `--verbosity 2` keeps individual migration timings in the output.
 - Redirected output includes a status line on `stderr` every 30 seconds.
 
-![Django’s migration plan for the admin app, including the user and group tables it needs](docs/images/plan.png)
+![Django’s migration plan for the admin app, including the user and group tables it needs](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/plan.png)
 
-![Wagtail migrations with row counts and completion times](docs/images/verbose.png)
+![Wagtail migrations with row counts and completion times](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/verbose.png)
 
 ```mermaid
 flowchart LR
@@ -61,7 +61,7 @@ for row in migration_rows(rows.iterator(), total, "rows"):
 
 ### `manage.py migrate`
 
-When Django runs [the command](django_migration_live_progress/management/commands/migrate.py),
+When Django runs [the command](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/management/commands/migrate.py),
 it supplies a list of planned migrations. The display counts those steps and resets the row counter
 each time Django starts applying or reversing a migration.
 
@@ -70,7 +70,7 @@ in `migration_rows()` to show progress between those updates.
 
 ### `migration_name`
 
-[`from django_migration_live_progress.history import migration_name`](django_migration_live_progress/history.py#L37)
+[`from django_migration_live_progress.history import migration_name`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L37)
 
 Expand a short progress label such as `auth.0001` to the full migration name.
 
@@ -80,7 +80,7 @@ The original label is returned unless exactly one installed migration matches.
 
 ### `migration_progress`
 
-[`from django_migration_live_progress.progress import migration_progress`](django_migration_live_progress/progress.py#L468)
+[`from django_migration_live_progress.progress import migration_progress`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L468)
 
 Use this context manager to show progress during a custom management command.
 
@@ -97,7 +97,7 @@ migration_progress(
 
 ### `migration_rows`
 
-[`from django_migration_live_progress.progress import migration_rows`](django_migration_live_progress/progress.py#L501)
+[`from django_migration_live_progress.progress import migration_rows`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L501)
 
 Wrap an iterable in a Python data migration to show how many rows have been processed.
 
