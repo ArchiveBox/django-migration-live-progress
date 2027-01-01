@@ -82,49 +82,63 @@ def normalize_postcodes(apps, schema_editor):
 
 [`from django_migration_live_progress.history import migration_name`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L37)
 
-Expand a unique short label such as `auth.0001` to the full migration name.
+```text
+def migration_name(label: str) -> str: ...
+```
 
-`migration_name(label: str) -> str`
+Expand a unique short label such as `auth.0001` to the full migration name.
 
 ### `migration_graph_state`
 
 [`from django_migration_live_progress.history import migration_graph_state`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L50)
+
+```text
+def migration_graph_state(
+    loader, app_labels, recorded, *, ignore_missing=(),
+    record_replacements=False,
+): ...
+```
 
 Compare Django’s migration graph with the recorded history.
 
 Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
 record satisfied squashed migrations when all apps are checked and up to date.
 
-```text
-migration_graph_state(
-    loader, app_labels, recorded, *, ignore_missing=(),
-    record_replacements=False,
-)
-```
-
 ### `approximate_row_counts`
 
 [`from django_migration_live_progress.progress import approximate_row_counts`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L22)
+
+```text
+def approximate_row_counts(connection) -> dict[str, int]: ...
+```
 
 Return estimated row counts by table from SQLite or PostgreSQL statistics.
 
 Tables without statistics may be absent. Returns an empty dictionary if the lookup fails.
 
-`approximate_row_counts(connection) -> dict[str, int]`
-
 ### `migration_remaining`
 
 [`from django_migration_live_progress.progress import migration_remaining`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L55)
+
+```text
+def migration_remaining(done, total, elapsed): ...
+```
 
 Estimate seconds left from completed work and elapsed seconds.
 
 Return `None` before work starts, after completion or when the total is unknown.
 
-`migration_remaining(done, total, elapsed)`
-
 ### `migration_progress`
 
 [`from django_migration_live_progress.progress import migration_progress`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L470)
+
+```text
+@contextmanager
+def migration_progress(
+    label, total=None, unit='', *, database=False, report_interval=30,
+    using='default',
+): ...
+```
 
 Track progress in other management commands too, such as the number of invoices written to a CSV file.
 
@@ -140,20 +154,15 @@ with migration_progress("Exporting invoices", invoices.count(), "invoices") as p
 - `database=True` tracks SQL operations on the connection selected by `using`.
 - `report_interval` sets the number of seconds between log entries.
 
-```text
-migration_progress(
-    label, total=None, unit='', *, database=False, report_interval=30,
-    using='default',
-)
-```
-
 ### `migration_rows`
 
 [`from django_migration_live_progress.progress import migration_rows`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L511)
+
+```text
+def migration_rows(rows, total, unit): ...
+```
 
 Wrap an iterable in a Python data migration to show how many rows have been processed.
 
 Pass the existing count and a unit such as `rows`. The loop receives each row unchanged. The iterator
 advances the active counter and restores the surrounding migration’s progress when the loop finishes.
-
-`migration_rows(rows, total, unit)`
