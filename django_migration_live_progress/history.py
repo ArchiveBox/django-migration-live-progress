@@ -35,10 +35,7 @@ def migration_files(app_labels):
 
 
 def migration_name(label: str) -> str:
-    """Expand a short progress label such as `auth.0001` to the full migration name.
-
-    The original label is returned unless exactly one installed migration matches.
-    """
+    """Expand a unique short label such as `auth.0001` to the full migration name."""
     from django.apps import apps
 
     app, _, number = label.partition(".")
@@ -51,10 +48,11 @@ def migration_name(label: str) -> str:
 
 
 def migration_graph_state(loader, app_labels, recorded, *, ignore_missing=(), record_replacements=False):
-    # Compare Django’s migration graph with the recorded history.
-    #
-    # Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
-    # record satisfied squashed migrations when all apps are checked and up to date.
+    """Compare Django’s migration graph with the recorded history.
+
+    Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
+    record satisfied squashed migrations when all apps are checked and up to date.
+    """
     applied = set(loader.applied_migrations)
     disk_migrations: set[tuple[str, str]] = set()
     # A migration replaced by a squash can still appear in the database

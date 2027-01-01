@@ -63,7 +63,7 @@ def normalize_postcodes(apps, schema_editor):
 
 ## API Reference
 
-[`manage.py migrate`](#managepy-migrate) · [`migration_name`](#migration_name) · [`migration_progress`](#migration_progress) · [`migration_rows`](#migration_rows)
+[`manage.py migrate`](#managepy-migrate) · [`migration_name`](#migration_name) · [`migration_graph_state`](#migration_graph_state) · [`approximate_row_counts`](#approximate_row_counts) · [`migration_remaining`](#migration_remaining) · [`migration_progress`](#migration_progress) · [`migration_rows`](#migration_rows)
 
 ### `manage.py migrate`
 
@@ -75,7 +75,8 @@ def normalize_postcodes(apps, schema_editor):
 
 - Select a database with `--database`, for example `uv run python manage.py migrate --database=reporting`.
 - Set `MIGRATION_PROGRESS = {"enabled": False}` in `settings.py` to turn off the interactive display.
-- For deployment checks, [`migration_graph_state`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L53) compares migration files with database history and returns pending migrations, missing files and rollback targets by app. It accounts for squashed migrations.
+- For deployment checks, `migration_graph_state` compares migration files with database history and returns
+  pending migrations, missing files and rollback targets by app. It accounts for squashed migrations.
 
 ### `migration_name`
 
@@ -85,9 +86,45 @@ Expand a unique short label such as `auth.0001` to the full migration name.
 
 `migration_name(label: str) -> str`
 
+### `migration_graph_state`
+
+[`from django_migration_live_progress.history import migration_graph_state`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L50)
+
+Compare Django’s migration graph with the recorded history.
+
+Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
+record satisfied squashed migrations when all apps are checked and up to date.
+
+```python
+migration_graph_state(
+    loader, app_labels, recorded, *, ignore_missing=(),
+    record_replacements=False,
+)
+```
+
+### `approximate_row_counts`
+
+[`from django_migration_live_progress.progress import approximate_row_counts`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L22)
+
+Return estimated row counts by table from SQLite or PostgreSQL statistics.
+
+Tables without statistics may be absent. Returns an empty dictionary if the lookup fails.
+
+`approximate_row_counts(connection) -> dict[str, int]`
+
+### `migration_remaining`
+
+[`from django_migration_live_progress.progress import migration_remaining`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L55)
+
+Estimate seconds left from completed work and elapsed seconds.
+
+Return `None` before work starts, after completion or when the total is unknown.
+
+`migration_remaining(done, total, elapsed)`
+
 ### `migration_progress`
 
-[`from django_migration_live_progress.progress import migration_progress`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L468)
+[`from django_migration_live_progress.progress import migration_progress`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L470)
 
 Track progress in other management commands too, such as the number of invoices written to a CSV file.
 
@@ -103,9 +140,16 @@ with migration_progress("Exporting invoices", invoices.count(), "invoices") as p
 - `database=True` tracks SQL operations on the connection selected by `using`.
 - `report_interval` sets the number of seconds between log entries.
 
+```python
+migration_progress(
+    label, total=None, unit='', *, database=False, report_interval=30,
+    using='default',
+)
+```
+
 ### `migration_rows`
 
-[`from django_migration_live_progress.progress import migration_rows`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L501)
+[`from django_migration_live_progress.progress import migration_rows`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L511)
 
 Wrap an iterable in a Python data migration to show how many rows have been processed.
 

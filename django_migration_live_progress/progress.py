@@ -20,9 +20,10 @@ current_progress: ContextVar["MigrationProgress | None"] = ContextVar("current_p
 
 
 def approximate_row_counts(connection) -> dict[str, int]:
-    # Return estimated row counts by table from SQLite or PostgreSQL statistics.
-    #
-    # Tables without statistics may be absent. Returns an empty dictionary if the lookup fails.
+    """Return estimated row counts by table from SQLite or PostgreSQL statistics.
+
+    Tables without statistics may be absent. Returns an empty dictionary if the lookup fails.
+    """
     counts: dict[str, int] = {}
     # Fresh SQLite databases have no sqlite_stat1 table until ANALYZE.
     # Missing statistics must never prevent the migration from running.
@@ -52,9 +53,10 @@ def approximate_row_counts(connection) -> dict[str, int]:
 
 
 def migration_remaining(done, total, elapsed):
-    # Estimate seconds left from completed work and elapsed seconds.
-    #
-    # Return `None` before work starts, after completion or when the total is unknown.
+    """Estimate seconds left from completed work and elapsed seconds.
+
+    Return `None` before work starts, after completion or when the total is unknown.
+    """
     if total and 0 < done < total and elapsed > 0:
         return max(1, round(elapsed * (total - done) / done))
     return None
@@ -466,11 +468,19 @@ class DatabaseProgress(MigrationProgress):
 
 @contextmanager
 def migration_progress(label, total=None, unit="", *, database=False, report_interval=30, using="default"):
-    """Use this context manager to show progress during a custom management command.
+    """Track progress in other management commands too, such as the number of invoices written to a CSV file.
 
-    The `migrate` command opens it automatically. For other jobs, use `with migration_progress(...) as
-    progress` and update `progress.done` as work finishes. Set `database=True` to observe queries.
-    Redirected output reports every `report_interval` seconds.
+    ```python
+    from django_migration_live_progress.progress import migration_progress
+
+    with migration_progress("Exporting invoices", invoices.count(), "invoices") as progress:
+        for invoice in invoices.iterator():
+            writer.writerow([invoice.number, invoice.total])
+            progress.done += 1
+    ```
+
+    - `database=True` tracks SQL operations on the connection selected by `using`.
+    - `report_interval` sets the number of seconds between log entries.
     """
     progress = (DatabaseProgress if database else MigrationProgress)(label, total, unit)
 
