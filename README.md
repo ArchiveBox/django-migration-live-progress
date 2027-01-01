@@ -4,12 +4,12 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-⏱️ **See what Django is doing during a database migration.** A migration can spend minutes copying rows or building an index. Follow the current operation and table in the terminal, or read periodic updates in deployment logs.
+⏱️ **Follow Django database migrations in the terminal and deployment logs.**
 
-- **Track a deployment or rollback.** See the current migration, its position in Django’s plan, elapsed time and an estimate of time remaining as work completes.
-- **SQLite** shows database execution steps while a long statement runs.
-- **PostgreSQL** reports progress during index creation and `COPY`.
-- **Python data migrations** can count rows as your code processes them.
+- Preview pending migrations and rollbacks.
+- Check the current operation, elapsed time and estimated time remaining.
+- Track PostgreSQL index creation and data transfers.
+- Follow long SQLite queries and count rows processed by data migrations.
 
 ![Django applying migration 71 of 185 in a Wagtail project](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/migrate.png)
 
@@ -34,7 +34,7 @@
 
 ![Django’s migration plan for the admin app, including the user and group tables it needs](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/plan.png)
 
-Use `--verbosity 2` to keep each migration’s completion time in the output.
+`--verbosity 2` includes the duration of each migration.
 
 ![Wagtail migrations with row counts and completion times](https://raw.githubusercontent.com/ArchiveBox/django-migration-live-progress/main/docs/images/verbose.png)
 
@@ -45,7 +45,7 @@ flowchart LR
     B -->|Redirected output| D["Periodic status on stderr"]
 ```
 
-A data migration can show its own progress while Django runs a single `RunPython` operation.
+**Row counts in a `RunPython` migration**
 
 ```python
 from django_migration_live_progress.progress import migration_rows
@@ -67,7 +67,7 @@ def normalize_postcodes(apps, schema_editor):
 
 ### `manage.py migrate`
 
-| Where you run [`migrate`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/management/commands/migrate.py) | What you see |
+| Where Django runs [`migrate`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/management/commands/migrate.py) | Progress display |
 |---|---|
 | Interactive terminal | A live progress bar for the selected database and migration target |
 | Deployment logs | Django’s usual output plus a status line on `stderr` every 30 seconds |
@@ -81,9 +81,7 @@ def normalize_postcodes(apps, schema_editor):
 
 [`from django_migration_live_progress.history import migration_name`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/history.py#L37)
 
-Expand a short progress label such as `auth.0001` to the full migration name.
-
-The original label is returned unless exactly one installed migration matches.
+Expand a unique short label such as `auth.0001` to the full migration name.
 
 `migration_name(label: str) -> str`
 
@@ -91,7 +89,7 @@ The original label is returned unless exactly one installed migration matches.
 
 [`from django_migration_live_progress.progress import migration_progress`](https://github.com/ArchiveBox/django-migration-live-progress/blob/main/django_migration_live_progress/progress.py#L468)
 
-Count work in your own management command. For example, an export can advance once for each invoice written to a CSV file.
+Track progress in other management commands too, such as the number of invoices written to a CSV file.
 
 ```python
 from django_migration_live_progress.progress import migration_progress
