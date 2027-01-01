@@ -95,7 +95,7 @@ Compare Django’s migration graph with the recorded history.
 Return pending names, missing files and rollback targets by app. Set `record_replacements=True` to
 record satisfied squashed migrations when all apps are checked and up to date.
 
-```python
+```text
 migration_graph_state(
     loader, app_labels, recorded, *, ignore_missing=(),
     record_replacements=False,
@@ -140,7 +140,7 @@ with migration_progress("Exporting invoices", invoices.count(), "invoices") as p
 - `database=True` tracks SQL operations on the connection selected by `using`.
 - `report_interval` sets the number of seconds between log entries.
 
-```python
+```text
 migration_progress(
     label, total=None, unit='', *, database=False, report_interval=30,
     using='default',
